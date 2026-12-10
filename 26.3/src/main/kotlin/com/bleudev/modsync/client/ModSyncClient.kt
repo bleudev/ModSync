@@ -5,7 +5,6 @@ import com.bleudev.modsync.client.util.ModSyncer
 import com.bleudev.modsync.client.util.cancel
 import com.bleudev.modsync.client.util.closeScreen
 import com.bleudev.modsync.custom.packet.payload.ModSyncInfo
-import com.bleudev.modsync.http.serverbound.serialization.ModSyncMetadata
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking
@@ -14,26 +13,24 @@ import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.ConnectScreen
+import net.minecraft.client.gui.screens.ErrorScreen
 import net.minecraft.network.chat.Component
 
 class ModSyncClient : ClientModInitializer {
-    private val requireRestartAddresses = arrayListOf<String>()
-
-    private var updateAddress: String = ""
-    private var toUpdate: List<ModSyncMetadata.ModMetadata> = listOf()
-    private var updating: Boolean = false
-
     override fun onInitializeClient() {
         ClientConfigurationNetworking.registerGlobalReceiver(ModSyncInfo.TYPE) { payload, _ ->
-            val host = ClientTempStorageManager.getInstance().serverHost ?: return@registerGlobalReceiver
-            updateAddress = "http://$host:${payload.port}"
-            toUpdate = ModSyncer.getInstance().fetch(updateAddress)
+            val tmp = ClientTempStorageManager.getInstance()
+            val host = tmp.mcServerHost ?: return@registerGlobalReceiver
+            tmp.syncUpdateAddress = "http://$host:${payload.port}"
+            tmp.syncToUpdate = ModSyncer.getInstance().fetch(tmp.syncUpdateAddress)
+            tmp.syncToken = payload.token
         }
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
-            val already = ClientTempStorageManager.getInstance().serverAddress in requireRestartAddresses
-            if (!updating) {
-                if (updateAddress.isNotEmpty() && toUpdate.isNotEmpty() && !already) {
-                    updating = true
+            val tmp = ClientTempStorageManager.getInstance()
+            val already = tmp.serverRequireRestart()
+            if (!tmp.syncUpdating) {
+                if (tmp.syncUpdateAddress.isNotEmpty() && tmp.syncToUpdate.isNotEmpty() && !already) {
+                    tmp.syncUpdating = true
                     mc.ensureCancelConnect()
                     mc.disconnect(confirmUpdateScreen(), true)
                 }
@@ -51,7 +48,7 @@ class ModSyncClient : ClientModInitializer {
 
     private fun confirmUpdateScreen(): ConfirmScreen {
         val message = Component.translatable("modsync.update.confirm.message")
-        for ((id, version) in toUpdate) {
+        for ((id, version) in ClientTempStorageManager.getInstance().syncToUpdate) {
             val container = FabricLoader.getInstance().getModContainer(id)
 
             if (container.isPresent) {
@@ -64,29 +61,37 @@ class ModSyncClient : ClientModInitializer {
         return ConfirmScreen(
             {
                 val mc = Minecraft.getInstance()
+                val tmp = ClientTempStorageManager.getInstance()
                 if (it) {
-                    val already = ClientTempStorageManager.getInstance().serverAddress in requireRestartAddresses
-                    if (updateAddress.isNotEmpty() && toUpdate.isNotEmpty() && !already) {
-                        ClientTempStorageManager.getInstance().serverAddress?.let { a -> requireRestartAddresses.add(a) }
+                    val already = tmp.serverRequireRestart()
+                    if (tmp.syncUpdateAddress.isNotEmpty() && tmp.syncToUpdate.isNotEmpty() && !already) {
+                        tmp.mcServerAddress?.let { a -> tmp.requireRestartAddresses.add(a) }
                         mc.gui.setScreen(updatingScreen())
                         Thread {
-                            for (data in toUpdate) {
-                                if (!ModSyncer.getInstance().sync(updateAddress, data)) {
-                                    break
+                            try {
+                                for (data in tmp.syncToUpdate) {
+                                    if (!ModSyncer.getInstance().sync(tmp.syncUpdateAddress, data)) {
+                                        break
+                                    }
                                 }
+                                mc.execute { mc.showRestartScreen() }
+                            } catch (e: ServerErrorException) {
+                                mc.execute { mc.setScreenAndShow(ErrorScreen(
+                                    Component.translatable("disconnect.lost"),
+                                    Component.literal("${e.code} ${e.message.orEmpty()}")
+                                )) }
                             }
-                            toUpdate = listOf()
-                            updateAddress = ""
-                            mc.execute { mc.showRestartScreen() }
-                            updating = false
+                            tmp.syncToUpdate = listOf()
+                            tmp.syncUpdateAddress = ""
+                            tmp.syncUpdating = false
                         }.start()
                     } else {
                         mc.closeScreen()
                     }
                 } else {
-                    toUpdate = listOf()
-                    updateAddress = ""
-                    updating = false
+                    tmp.syncToUpdate = listOf()
+                    tmp.syncUpdateAddress = ""
+                    tmp.syncUpdating = false
                     mc.closeScreen()
                 }
             },

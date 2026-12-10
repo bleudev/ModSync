@@ -27,7 +27,7 @@ public class RegistrySyncManager$SyncConfigurationTaskMixin {
     @Inject(method = "start", at = @At("HEAD"), cancellable = true)
     private void modSync(Consumer<Packet<?>> sender, CallbackInfo ci) {
         if (ServerConfigurationNetworking.canSend(handler, ModSyncPackets.MOD_SYNC_INFO)) {
-            sender.accept(ServerConfigurationNetworking.createClientboundPacket(new ModSyncInfo(ModSyncConfig.getInstance().port)));
+            sender.accept(ServerConfigurationNetworking.createClientboundPacket(ModSyncInfo.create(handler.getOwner().id())));
         } else if (ModSyncConfig.getInstance().require_modsync_to_join) {
             ci.cancel();
             handler.disconnect(Component.literal("ModSync is not installed!"));

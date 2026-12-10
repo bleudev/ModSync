@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import java.util.zip.ZipFile
 
-class ModJarReader(val jarPath: Path) {
+internal class ModJarReader(val jarPath: Path) {
     private fun read(name: String, action: (InputStream) -> Unit) {
         try {
             ZipFile(jarPath.toFile()).use { zipFile ->

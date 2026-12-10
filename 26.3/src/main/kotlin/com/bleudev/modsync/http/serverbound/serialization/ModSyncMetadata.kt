@@ -4,12 +4,12 @@ import com.bleudev.modsync.http.serverbound.ModSyncHttpServer
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ModSyncMetadata(val mods: List<ModMetadata>) {
+internal data class ModSyncMetadata(val mods: List<ModMetadata>) {
     @Serializable
     data class ModMetadata(val id: String, val version: String, val fileName: String)
 
     companion object {
-        fun from(modsCachedData: List<ModSyncHttpServer.ModCachedData>): ModSyncMetadata =
+        fun from(modsCachedData: Iterable<ModSyncHttpServer.ModCachedData>): ModSyncMetadata =
             ModSyncMetadata(modsCachedData.map {
                 ModMetadata(
                     it.id,
@@ -17,5 +17,6 @@ data class ModSyncMetadata(val mods: List<ModMetadata>) {
                     it.file.name
                 )
             })
+        fun <T : Any> from(modsCachedData: Map<T, ModSyncHttpServer.ModCachedData>): ModSyncMetadata = from(modsCachedData.values)
     }
 }
