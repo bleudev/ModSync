@@ -8,4 +8,5 @@ pluginManagement {
 }
 include(
     "26.3",
+    "26.4",
 )
