@@ -12,6 +12,9 @@ class ModSyncDefaultLanguageProvider(
         registryLookup: HolderLookup.Provider,
         builder: TranslationBuilder
     ) {
+        builder.add("commands.modsync.reload", "The ModSync server is reloading")
+        builder.add("commands.modsync.discover", "Mod discover initiated")
+
         builder.add("modsync.update.confirm.title", "Confirm installation")
         builder.add("modsync.update.confirm.message", "These mods will be updated.\nAre you sure you want to install them?")
         builder.add("modsync.update.confirm.yes", "Confirm, join the server")
@@ -33,6 +36,9 @@ class ModSyncRuLanguageProvider(
         registryLookup: HolderLookup.Provider,
         builder: TranslationBuilder
     ) {
+        builder.add("commands.modsync.reload", "Сервер ModSync перезагружается")
+        builder.add("commands.modsync.discover", "Обнаружение модов запущено")
+
         builder.add("modsync.update.confirm.title", "Подтвердите установку")
         builder.add("modsync.update.confirm.message", "Эти моды будут обновлены\nВы точно хотите их установить?")
         builder.add("modsync.update.confirm.yes", "Подтвердить, зайти на сервер")
@@ -54,6 +60,9 @@ class ModSyncRprLanguageProvider(
         registryLookup: HolderLookup.Provider,
         builder: TranslationBuilder
     ) {
+        builder.add("commands.modsync.reload", "Салонъ ModSync перезагружается")
+        builder.add("commands.modsync.discover", "Начато обнаруженіе дополненій")
+
         builder.add("modsync.update.confirm.title", "Подтвердите обновленіе")
         builder.add("modsync.update.confirm.message", "Сіи дополненія будутъ обновлены\nЖелаете ли вы установить ихъ?")
         builder.add("modsync.update.confirm.yes", "Подтвердить и войти на салонъ")
