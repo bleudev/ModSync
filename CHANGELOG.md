@@ -9,3 +9,4 @@
 ## Changes
 
 - feat: Secure update (bleudev)
+- feat: `/modsync reload` and `/modsync discover` commands (bleudev)
