@@ -21,9 +21,9 @@ class ModSyncClient : ClientModInitializer {
         ClientConfigurationNetworking.registerGlobalReceiver(ModSyncInfo.TYPE) { payload, _ ->
             val tmp = ClientTempStorageManager.getInstance()
             val host = tmp.mcServerHost ?: return@registerGlobalReceiver
+            tmp.syncToken = payload.token
             tmp.syncUpdateAddress = "http://$host:${payload.port}"
             tmp.syncToUpdate = ModSyncer.getInstance().fetch(tmp.syncUpdateAddress)
-            tmp.syncToken = payload.token
         }
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             val tmp = ClientTempStorageManager.getInstance()

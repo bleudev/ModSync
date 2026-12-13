@@ -101,8 +101,27 @@ internal class ModSyncHttpServer {
     inner class RootHandler : HttpHandler {
         override fun handle(t: HttpExchange) {
             val modId = t.requestURI.path.replace("\\?.*".toRegex(), "").substring(1)
-            val request = t.requestBody.readAllBytes().toString(Charsets.UTF_8)
 
+            if (ModSyncConfig.getInstance().secure_update) {
+                val request = t.requestBody.readAllBytes().toString(Charsets.UTF_8)
+                try {
+                    val req = request.lines()
+                    val id = UUID.fromString(req[0])
+                    val token = req[1]
+                    if (TokenStorage.MOD_UPDATE.test(id, token)) {
+                        doTheThing(t, modId)
+                    } else {
+                        t.respondError(401, "Unauthorized")
+                    }
+                } catch (_: Exception) {
+                    t.respondError(401, "Unauthorized")
+                }
+            } else {
+                doTheThing(t, modId)
+            }
+        }
+
+        private fun doTheThing(t: HttpExchange, modId: String) {
             if (modId.isEmpty()) {
                 t.jsonRespond(ModSyncMetadata.from(mods), 200)
             } else {
@@ -111,19 +130,8 @@ internal class ModSyncHttpServer {
                     t.respondError(404, "Not found")
                 }
                 else {
-                    try {
-                        val req = request.lines()
-                        val id = UUID.fromString(req[0])
-                        val token = req[1]
-                        if (TokenStorage.MOD_UPDATE.test(id, token)) {
-                            execute { LOGGER_REQUEST.info("${t.requestMethod} /$modId") }
-                            t.fileRespond(file, 200)
-                        } else {
-                            t.respondError(401, "Unauthorized")
-                        }
-                    } catch (_: Exception) {
-                        t.respondError(401, "Unauthorized")
-                    }
+                    execute { LOGGER_REQUEST.info("${t.requestMethod} /$modId") }
+                    t.fileRespond(file, 200)
                 }
             }
         }

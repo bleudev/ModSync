@@ -30,7 +30,11 @@ class TokenStorage<T : Any> private constructor(private val chars: Collection<Ch
     }
 
     companion object {
-        private val DEFAULT_CHARS = ('a'..'z').toList() + ('A'..'Z').toList() + ('0'..'9').toList()
+        private val DEFAULT_CHARS = buildList {
+            addAll(('a'..'z').toList())
+            addAll(('A'..'Z').toList())
+            addAll(('0'..'9').toList())
+        }
 
         fun createDefault(): TokenStorage<UUID> {
             return TokenStorage(DEFAULT_CHARS, 1 shl 5, Random(Random.nextLong()))
