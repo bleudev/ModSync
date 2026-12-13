@@ -15,7 +15,7 @@ import java.nio.file.Path
 import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
-class ModSyncer private constructor(private val modsDir: Path) {
+internal class ModSyncer private constructor(private val modsDir: Path) {
     fun fetch(address: String): List<ModSyncMetadata.ModMetadata> {
         val h = ClientHttpHelper(address)
         try {
@@ -43,8 +43,9 @@ class ModSyncer private constructor(private val modsDir: Path) {
         ClientTempStorageManager.getInstance().downloadModId = data.id
         try {
             h.mod(modsDir, data) { downloaded, total ->
-                ClientTempStorageManager.getInstance().downloadReadBytes = downloaded
-                ClientTempStorageManager.getInstance().downloadTotalBytes = total
+                val tmp = ClientTempStorageManager.getInstance()
+                tmp.downloadReadBytes = downloaded
+                tmp.downloadTotalBytes = total
             }
         } catch (_: HttpConnectTimeoutException) {
             ClientTempStorageManager.getInstance().downloadModId = null

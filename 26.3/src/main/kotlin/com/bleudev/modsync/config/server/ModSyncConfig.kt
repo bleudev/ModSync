@@ -33,6 +33,16 @@ class ModSyncConfig {
             "Default: false"
     )
     var require_modsync_to_join: Boolean = false
+    @JvmField
+    @SerialEntry(
+        comment =
+            "Enable secure mods update. It uses temporary token system.\n" +
+            "Enabling it usually means that mod resolving is only allowed in the game.\n" +
+            "But also it means that mod resolving isn't allowed in browser.\n" +
+            "(recommended)\n" +
+            "Default: true"
+    )
+    var secure_update: Boolean = true
 
     companion object {
         private val HANDLER = ConfigClassHandler.createBuilder(ModSyncConfig::class.java)
