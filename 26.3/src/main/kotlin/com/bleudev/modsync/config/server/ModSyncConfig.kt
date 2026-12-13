@@ -39,7 +39,7 @@ class ModSyncConfig {
             "Enable secure mods update. It uses temporary token system.\n" +
             "Enabling it usually means that mod resolving is only allowed in the game.\n" +
             "But also it means that mod resolving isn't allowed in browser.\n" +
-            "(recommended)" +
+            "(recommended)\n" +
             "Default: true"
     )
     var secure_update: Boolean = true
