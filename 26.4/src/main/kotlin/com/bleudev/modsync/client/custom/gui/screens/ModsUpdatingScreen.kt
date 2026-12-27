@@ -19,8 +19,8 @@ class ModsUpdatingScreen : GenericWaitingScreen(
     false,
     false
 ) {
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
+        super.extractRenderState(graphics)
         val t = ClientTempStorageManager.getInstance()
         val id = t.downloadModId
         val read = t.downloadReadBytes

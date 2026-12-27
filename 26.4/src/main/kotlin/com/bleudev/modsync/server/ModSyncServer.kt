@@ -7,10 +7,9 @@ import kotlinx.coroutines.runBlocking
 import net.fabricmc.api.DedicatedServerModInitializer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
+import net.minecraft.commands.CommandPermissionLevels
 import net.minecraft.commands.Commands
 import net.minecraft.network.chat.Component
-import net.minecraft.server.permissions.PermissionCheck
-import net.minecraft.server.permissions.Permissions
 
 class ModSyncServer : DedicatedServerModInitializer {
     private val server = ModSyncHttpServer()
@@ -35,7 +34,7 @@ class ModSyncServer : DedicatedServerModInitializer {
             dispatcher.register(Commands.literal("modsync")
                 .then(Commands
                     .literal("reload")
-                    .requires(Commands.hasPermission(PermissionCheck.Require(Permissions.COMMANDS_ADMIN)))
+                    .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
                     .executes { ctx ->
                         ctx.source.sendSuccess({ Component.translatableWithFallback("commands.modsync.reload", "The ModSync server is reloading")}, true)
                         reload()
@@ -44,7 +43,7 @@ class ModSyncServer : DedicatedServerModInitializer {
                 )
                 .then(Commands
                     .literal("discover")
-                    .requires(Commands.hasPermission(PermissionCheck.Require(Permissions.COMMANDS_ADMIN)))
+                    .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
                     .executes { ctx ->
                         ctx.source.sendSuccess({ Component.translatableWithFallback("commands.modsync.discover", "Mod discover initiated")}, true)
                         discover()
